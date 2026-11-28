@@ -2,7 +2,6 @@
 
 - [Purpose](#purpose)
 - [How To Run](#how-to-run)
-- [What It Does Exactly](#what-it-does-exactly)
 - [Resources](#resources)
 
 ## Purpose
