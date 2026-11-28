@@ -106,9 +106,9 @@ while [ "$1" != "" ]; do
         --R2_suffix )               shift
                                     R2_SUFFIX=$1
                                     ;;
-        --skip_variant_call )	    SKIP_VARIANT_CALL=0
+        --skip_variant_call )	    SKIP_VARIANT_CALL=1
                                     ;;
-        --only_variant_call )	    ONLY_VARIANT_CALL=0
+        --only_variant_call )	    ONLY_VARIANT_CALL=1
                                     ;;
         --skip_trimming )           SKIP_TRIMMOMATIC=1
                                     ;;
@@ -243,6 +243,10 @@ if [ ! -z $RUN_DIR ] && [ ! -z $SAMPLE_SHEET ]; then
 fi
 if [ ! -z $FASTQ_DIR ]; then
     OPTIONS+=( "-f $FASTQ_DIR" )
+fi
+if [ $ONLY_VARIANT_CALL -eq 1 ] && [ $SCAN2 -eq 1 ]; then
+    echo "Variables not supplied correctly. --only_variant_call does not run Scan2, so it cannot be combined with --scan2. Exiting with code 1"
+    exit 1
 fi
 if [ $SKIP_VARIANT_CALL -eq 1 ] && [ $ONLY_VARIANT_CALL -eq 1 ]; then
     echo "Variables not supplied correctly. Please specify either --skip_variant_call or --only_variant_call, not both. Exiting with code 1"
@@ -380,7 +384,7 @@ if [ $STEP -eq 0 ] && [ ! -z $RUN_DIR ] && [ $ONLY_VARIANT_CALL -eq 0 ] && [ $EL
         -e ${STD_ERR_OUT_DIR}/%A_submit_all_%x.err -o ${STD_ERR_OUT_DIR}/%A_submit_all_%x.out \
         ${PIPELINE_DIR}/submit_all.sh --step 1 ${OPTIONS[@]})
     echo -e "Dependency job array number: $DEPENDENCY\nDepender job number: $DEPENDER" >> $PIPELINE_STATUS
-elif [ $STEP -eq 0 ] && [ $ELEMENT -eq 1 ]; then
+elif [ $STEP -eq 0 ] && [ $ELEMENT -eq 1 ] && [ $ONLY_VARIANT_CALL -eq 0 ]; then
     echo "### Step 0 - Demultiplexing ### - START: $(date)" >> $PIPELINE_STATUS
     echo "Element type demultiplexing specified" >> $PIPELINE_STATUS
     echo -e "\nsbatch --parsable -e ${STD_ERR_OUT_DIR}/%A_%x.err -o ${STD_ERR_OUT_DIR}/%A_%x.out \
@@ -598,14 +602,14 @@ fi
 if ([ $STEP -eq 0 ] && [ $ONLY_VARIANT_CALL -eq 1 ]) || [ $STEP -ge 3 ]; then
     SAMPLE_ARRAY=( $(find $SCRATCH_DIR -maxdepth 1 -name "*${BAM_SUFFIX}" -exec basename {} \; | sed "s/$BAM_SUFFIX//") )
     if [ ${#SAMPLE_ARRAY[@]} -eq 0 ]; then
-        echo "No files ending with bam suffix $BAM_SUFFIX found in the results directory. Exiting with code 1" >> $PIPELINE_STATUS
+        echo "No files ending with bam suffix $BAM_SUFFIX found in the scratch directory $SCRATCH_DIR. Exiting with code 1" >> $PIPELINE_STATUS
         echo "END: $(date)" >> $PIPELINE_STATUS
         exit 1
     fi
 fi
 
 
-if [ $STEP -eq 3 ]; then
+if [ $STEP -eq 3 ] || ([ $STEP -eq 0 ] && [ $ONLY_VARIANT_CALL -eq 1 ]); then
     # TODO-Get the variant calls to work and properly use this script's STEP stuff, i think just adding new steps is the way to go
     # TODO-Make script to generate panel of normal file ONCE, I think I'm just going to make a script you run seperately to do this
     if [ $TEMP_ARRAY_START -eq 0 ]; then
