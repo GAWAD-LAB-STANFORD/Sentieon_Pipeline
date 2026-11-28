@@ -1,3 +1,5 @@
+This folder keeps old scripts and notes. Nothing in submit_all.sh or scripts/ calls a file in it. The email subject and the /oak paths below refer to the lab's internal mail and Oak storage.
+
 # Sentieon instructions
 - Sentieon loading and license
     - Refer to email with subject "FW: [SRCC #57081] SCAN2 performance"
