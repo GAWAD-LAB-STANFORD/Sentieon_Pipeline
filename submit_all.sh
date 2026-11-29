@@ -213,7 +213,9 @@ if [ -z $STD_ERR_OUT_DIR ]; then
     STD_ERR_OUT_DIR="${RESULTS_DIR}/std_err_out_files"
 fi
 # Make directories if they don't exist
-mkdir -p $FASTQ_DIR
+if [ ! -z $FASTQ_DIR ]; then
+    mkdir -p $FASTQ_DIR
+fi
 mkdir -p $RESULTS_DIR
 mkdir -p $SCRATCH_DIR
 mkdir -p $STD_ERR_OUT_DIR
@@ -246,6 +248,10 @@ if [ ! -z $FASTQ_DIR ]; then
 fi
 if [ $ONLY_VARIANT_CALL -eq 1 ] && [ $SCAN2 -eq 1 ]; then
     echo "Variables not supplied correctly. --only_variant_call does not run Scan2, so it cannot be combined with --scan2. Exiting with code 1"
+    exit 1
+fi
+if [ $SKIP_VARIANT_CALL -eq 1 ] && [ $SCAN2 -eq 1 ]; then
+    echo "Variables not supplied correctly. --skip_variant_call stops before variant calling, so it cannot be combined with --scan2. Exiting with code 1"
     exit 1
 fi
 if [ $SKIP_VARIANT_CALL -eq 1 ] && [ $ONLY_VARIANT_CALL -eq 1 ]; then
@@ -602,6 +608,7 @@ fi
 if ([ $STEP -eq 0 ] && [ $ONLY_VARIANT_CALL -eq 1 ]) || [ $STEP -ge 3 ]; then
     SAMPLE_ARRAY=( $(find $SCRATCH_DIR -maxdepth 1 -name "*${BAM_SUFFIX}" -exec basename {} \; | sed "s/$BAM_SUFFIX//") )
     if [ ${#SAMPLE_ARRAY[@]} -eq 0 ]; then
+        echo "No files ending with bam suffix $BAM_SUFFIX found in the scratch directory $SCRATCH_DIR. Exiting with code 1"
         echo "No files ending with bam suffix $BAM_SUFFIX found in the scratch directory $SCRATCH_DIR. Exiting with code 1" >> $PIPELINE_STATUS
         echo "END: $(date)" >> $PIPELINE_STATUS
         exit 1
