@@ -100,7 +100,7 @@
     - `scripts/3_ptato.sh` runs the PTATO Nextflow install at `/oak/stanford/groups/cgawad/Scripts/PTATO` with that install's `configs/run.config` and the `slurm` profile. It takes no arguments.
     - `scripts/3_sentieon_generate_pon.sh` merges the `.vcf.gz` files in *--results_dir* whose names contain *--normal_pattern* into a panel-of-normals VCF with bcftools. It merges only records with FILTER `PASS` or `.`, keeps sites with `SUM(AC)>1`, and writes `${SAMPLE}_panel_of_normal.vcf` in the working directory. It requires *--ref_fasta*, *--normal_pattern*, *--results_dir* and *--sample_string*, and picks its sample from *--sample_string* by `SLURM_ARRAY_TASK_ID`. It runs a Sentieon TNscope call before the merge, and that call uses `NORMAL_SAMPLE_NAME` and `OUT_NORMAL_VCF`, which the script never sets.
     - `scripts/Variant_Force_call.sh` calls Sentieon TNscope with `--force-call-filtered-alleles` against the sample named by *--normal_sample_name*, then runs Sentieon GVCFtyper on the `.g.vcf` files that match *--sample_prefix*. The script limits both calls to the xGen exome targets BED and works in `$SCRATCH/$PROJECT`. Its TNscope call reads `$Pre_filtered_Vcf` and `$dbSNP`, which the script never sets.
-    - `scripts/high_priority_submit_all.sh` is a second master script with its own options, for example *--skip_scan2* and *--skip_circle_map*. It sets `PIPELINE_DIR` to `/oak/stanford/groups/cgawad/Scripts/Sentieon_Pipeline` and submits scripts from there by names that are not in this repo, for example `2_scan2.sh` and `5_annovar.sh`.
+- `old/` holds scripts the pipeline no longer uses, among them two earlier master scripts, `high_priority_submit_all.sh` and `test_submit_all.sh`. `old/README.md` says why they no longer run.
 
 ## Resources
 
