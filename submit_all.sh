@@ -786,13 +786,13 @@ elif [ $STEP -eq 5 ]; then
     echo -e "Dependency job array number: $DEPENDENCY\nDepender job number: $DEPENDER" >> $PIPELINE_STATUS
 elif [ $STEP -eq 6 ]; then
     if [ ! -z $NORMAL_SAMPLE_NAME ]; then
-        if [ ! -f ${PROJECT}.somatic_merged.vcf.gz ]; then
-            echo "Final file ${PROJECT}.somatic_merged.vcf.gz not found. Exiting with code 1"
+        if [ ! -f ${SCRATCH_DIR}/${PROJECT}.somatic_merged.vcf.gz ]; then
+            echo "Final file ${SCRATCH_DIR}/${PROJECT}.somatic_merged.vcf.gz not found. Exiting with code 1"
             exit 1
         fi
     fi
-    if [ ! -f ${PROJECT}.germline_merged.vcf.gz ]; then
-        echo "Final file ${PROJECT}.germline_merged.vcf.gz not found. Exiting with code 1"
+    if [ ! -f ${SCRATCH_DIR}/${PROJECT}.germline_merged.vcf.gz ]; then
+        echo "Final file ${SCRATCH_DIR}/${PROJECT}.germline_merged.vcf.gz not found. Exiting with code 1"
         exit 1
     fi
     echo "### Step 5 - Germline joint genotyping and merge somatic variant VCFs  ### - END: $(date)" >> $PIPELINE_STATUS
@@ -839,13 +839,13 @@ elif [ $STEP -eq 6 ]; then
     echo -e "Dependency job array number: $DEPENDENCY\nDepender job number: $DEPENDER" >> $PIPELINE_STATUS
 elif [ $STEP -eq 7 ]; then
     if [ ! -z $NORMAL_SAMPLE_NAME ]; then
-        if [ ! -f ${PROJECT}.somatic_extract_snp.vcf.gz ]; then
-            echo "Final file ${PROJECT}.somatic_extract_snp.vcf.gz not found. Exiting with code 1"
+        if [ ! -f ${SCRATCH_DIR}/${PROJECT}.somatic_extract_snp.vcf.gz ]; then
+            echo "Final file ${SCRATCH_DIR}/${PROJECT}.somatic_extract_snp.vcf.gz not found. Exiting with code 1"
             exit 1
         fi
     fi
-    if [ ! -f ${PROJECT}.germline_extract_snp.vcf.gz ]; then
-        echo "Final file ${PROJECT}.germline_extract_snp.vcf.gz not found. Exiting with code 1"
+    if [ ! -f ${SCRATCH_DIR}/${PROJECT}.germline_extract_snp.vcf.gz ]; then
+        echo "Final file ${SCRATCH_DIR}/${PROJECT}.germline_extract_snp.vcf.gz not found. Exiting with code 1"
         exit 1
     fi
     echo "### Step 6 - Annotation ### - END: $(date)" >> $PIPELINE_STATUS
